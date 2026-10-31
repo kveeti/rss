@@ -121,7 +121,7 @@ export default function ReadingPage() {
 	});
 
 	createEffect(() => {
-		if (!sentinel || !isRestored() || query.isFetchingNextPage) return;
+		if (!isRestored() || !sentinel || query.isFetchingNextPage) return;
 		const observer = new IntersectionObserver(
 			(items) => {
 				if (items[0]?.isIntersecting && query.hasNextPage && !query.isFetchingNextPage)
