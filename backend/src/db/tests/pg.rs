@@ -5,6 +5,12 @@
 
 use crate::db::pg::test_utils::TestDb;
 
+#[tokio::test]
+async fn pg_mark_entries_seen() {
+    let test_db = TestDb::new().await;
+    super::test_mark_entries_seen(&*test_db.data).await;
+}
+
 use super::{
     test_create_feed, test_create_feed_with_icon, test_create_feed_without_entries,
     test_create_opml_import_job, test_delete_feed, test_delete_feed_cascades_entries,

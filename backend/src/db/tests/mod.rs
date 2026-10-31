@@ -630,6 +630,41 @@ pub(super) async fn test_query_entries_no_filters(db: &dyn DataI) {
     assert_eq!(result.entries.len(), 2);
 }
 
+pub(super) async fn test_mark_entries_seen(db: &dyn DataI) {
+    let feed = new_test_feed("Seen", "https://seen.example.com/feed.xml");
+    let entries = vec![
+        new_test_entry("First", "https://seen.example.com/1"),
+        new_test_entry("Second", "https://seen.example.com/2"),
+    ];
+    db.upsert_feed_and_entries_and_icon(&feed, entries, None)
+        .await
+        .unwrap();
+
+    let entries = db.query_entries(None, None).await.unwrap().entries;
+    let id = entries[0].id.clone();
+    db.mark_entries_seen(&[id.clone()]).await.unwrap();
+    let entries = db.query_entries(None, None).await.unwrap().entries;
+    let seen = entries.iter().find(|entry| entry.id == id).unwrap();
+    assert!(seen.seen_at.is_some());
+    assert!(seen.read_at.is_none());
+    assert!(
+        entries
+            .iter()
+            .find(|entry| entry.id != id)
+            .unwrap()
+            .seen_at
+            .is_none()
+    );
+
+    let seen_at = seen.seen_at;
+    db.mark_entries_seen(&[id.clone()]).await.unwrap();
+    let entries = db.query_entries(None, None).await.unwrap().entries;
+    assert_eq!(
+        entries.iter().find(|entry| entry.id == id).unwrap().seen_at,
+        seen_at
+    );
+}
+
 /// Test querying entries filtered by feed_id.
 pub(super) async fn test_query_entries_filter_feed_id(db: &dyn DataI) {
     let feed1 = new_test_feed("Feed A", "https://query-a.example.com/feed.xml");

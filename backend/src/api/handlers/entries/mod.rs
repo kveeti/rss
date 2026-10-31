@@ -3,3 +3,6 @@ pub use query_entries::query_entries;
 
 mod update_read;
 pub use update_read::update_entry_read;
+
+mod update_seen;
+pub use update_seen::mark_entries_seen;

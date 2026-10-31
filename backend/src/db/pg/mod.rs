@@ -396,6 +396,7 @@ impl DataI for PgData {
                 e.published_at,
                 e.entry_updated_at,
                 e.read_at,
+                e.seen_at,
                 e.starred_at,
                 e.created_at,
                 e.updated_at,
@@ -522,6 +523,7 @@ impl DataI for PgData {
                 url: row.get_unchecked("url"),
                 comments_url: row.get_unchecked("comments_url"),
                 read_at: row.get_unchecked("read_at"),
+                seen_at: row.get_unchecked("seen_at"),
                 starred_at: row.get_unchecked("starred_at"),
                 published_at: row.get_unchecked("published_at"),
                 entry_updated_at: row.get_unchecked("entry_updated_at"),
@@ -1027,6 +1029,15 @@ impl DataI for PgData {
         )
         .execute(&self.pg_pool)
         .await?;
+
+        Ok(())
+    }
+
+    async fn mark_entries_seen(&self, entry_ids: &[String]) -> Result<(), sqlx::Error> {
+        sqlx::query("update entries set seen_at = now() where id = any($1) and seen_at is null")
+            .bind(entry_ids)
+            .execute(&self.pg_pool)
+            .await?;
 
         Ok(())
     }

@@ -128,6 +128,8 @@ pub trait DataI: Send + Sync {
 
     async fn update_entry_read_status(&self, entry_id: &str, read: bool)
     -> Result<(), sqlx::Error>;
+
+    async fn mark_entries_seen(&self, entry_ids: &[String]) -> Result<(), sqlx::Error>;
 }
 
 pub type Data = Arc<dyn DataI>;
@@ -240,6 +242,7 @@ pub struct EntryForQueryList {
     pub url: String,
     pub comments_url: Option<String>,
     pub read_at: Option<DateTime<Utc>>,
+    pub seen_at: Option<DateTime<Utc>>,
     pub starred_at: Option<DateTime<Utc>>,
     pub published_at: Option<DateTime<Utc>>,
     pub entry_updated_at: Option<DateTime<Utc>>,
