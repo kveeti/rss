@@ -1,4 +1,5 @@
 .env
 .DS_Store
 .pg
+.dev
 result

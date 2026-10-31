@@ -17,7 +17,6 @@ import { prefetchFeedsPage } from "./pages/feeds-page.data";
 import { preloadsNewFeedPage } from "./pages/new-feed-page.data";
 import { prefetchUnreadPage } from "./pages/unread-page.data";
 import "./styles.css";
-import { createKeyboardHandler } from "./utils/keyboard";
 
 const root = document.getElementById("root");
 

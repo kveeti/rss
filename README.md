@@ -13,53 +13,31 @@ Simple feed of RSS/Atom feeds +
 
 ### Running locally
 
-Example env vars in [`.env.example`](/.env.example). Both frontend and backend dev servers can read variables from .env files (frontend/.env and backend/.env)
-
-With Nix:
-- Enter the dev shell. It starts Postgres on a free port and sets `DATABASE_URL`
-    ```bash
-    nix develop
-    ```
-- The backend runs on port `8000` and the frontend on port `3000`
-
-Backend:
-- Db (postgres): e.g. with docker compose [`compose.yml`](/compose.yml)
-    ```bash
-    docker compose up -d
-    ```
-- Backend: Run backend using cargo. Db migrations are executed on startup
-    ```bash
-    cd backend
-    cargo run
-    ```
-
-Frontend:
-- Install deps using pnpm and run dev script
-    ```bash
-    cd frontend
-    pnpm install
-    pnpm run dev
-    ```
-
-[`Makefile`](/Makefile) has some commands using tools like [`cargo-watch`](https://github.com/watchexec/cargo-watch) for server auto restart and [`sqlx-cli`](https://github.com/launchbadge/sqlx/blob/e8384f2a00173c2b120eea72e99d120557fced8b/sqlx-cli/README.md) for db management. Those commands export vars from ./.env
-
-Running locally with `make dev`:
 ```bash
-# run db
-docker compose up -d
-
-# install cargo-watch
-cargo install cargo-watch --locked
-
-# copy example env vars
-cp ./.env.example ./.env
-
-# install frontend deps
-cd frontend && pnpm install && cd -
-
-# run backend and frontend
-make dev
+nix develop
+pnpm --dir frontend install --frozen-lockfile
+make dbdev
 ```
+
+Open http://127.0.0.1:3000. Frontend and backend changes reload automatically. Ctrl-C stops both; PostgreSQL keeps running until `make dbstop`.
+
+`make dbstart` initializes PostgreSQL on first use and starts it only if needed. Each checkout keeps its database, socket, and database log in `.dev/postgres/`. PostgreSQL uses no TCP port. The old `.pg` database is untouched.
+
+To run another checkout at the same time, choose a different frontend port. The backend uses the next port:
+
+```bash
+make dbdev PORT=3100
+```
+
+To use an existing database instead, including PostgreSQL in Docker:
+
+```bash
+make dev DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5555/postgres
+```
+
+Make also loads `.env`; command-line values take precedence. `make dev` never starts PostgreSQL. `make db` opens `psql` using `DATABASE_URL`.
+
+Nix only provides tools. Without Nix, install GNU Make, Rust, Node.js, pnpm, and cargo-watch, then install frontend dependencies and run the same Make commands. Local database targets also need PostgreSQL tools; migration targets need sqlx-cli.
 
 ### More screenshots
 
