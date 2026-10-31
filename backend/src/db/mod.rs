@@ -130,9 +130,24 @@ pub trait DataI: Send + Sync {
     -> Result<(), sqlx::Error>;
 
     async fn mark_entries_seen(&self, entry_ids: &[String]) -> Result<(), sqlx::Error>;
+
+    async fn get_feed_session(&self, device_id: &str) -> Result<Option<FeedSession>, sqlx::Error>;
+    async fn save_feed_session(
+        &self,
+        device_id: &str,
+        session: &FeedSession,
+    ) -> Result<(), sqlx::Error>;
 }
 
 pub type Data = Arc<dyn DataI>;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct FeedSession {
+    pub entry_id: Option<String>,
+    pub scroll_offset: f64,
+    pub divider_id: Option<String>,
+    pub last_active_at: DateTime<Utc>,
+}
 
 pub async fn new_pg_data(database_url: &str) -> Result<Data> {
     pg::new_pg_data(database_url).await

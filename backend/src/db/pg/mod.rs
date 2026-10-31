@@ -6,7 +6,7 @@ use std::{collections::HashSet, sync::Arc};
 use tracing::info;
 
 use super::{
-    Cursor, CursorOutput, Data, DataI, EntryForList, EntryForQueryList, FeedToSync,
+    Cursor, CursorOutput, Data, DataI, EntryForList, EntryForQueryList, FeedSession, FeedToSync,
     FeedWithEntryCounts, Icon, NewEntry, NewFeed, NewIcon, OpmlImportItem, OpmlImportJob,
     OpmlImportJobSummary, QueryFeedsFilters, SortOrder, create_id,
 };
@@ -1039,6 +1039,34 @@ impl DataI for PgData {
             .execute(&self.pg_pool)
             .await?;
 
+        Ok(())
+    }
+
+    async fn get_feed_session(&self, device_id: &str) -> Result<Option<FeedSession>, sqlx::Error> {
+        let row = sqlx::query("select entry_id, scroll_offset, divider_id, last_active_at from feed_sessions where device_id = $1")
+            .bind(device_id)
+            .fetch_optional(&self.pg_pool)
+            .await?;
+        Ok(row.map(|row| FeedSession {
+            entry_id: row.get("entry_id"),
+            scroll_offset: row.get("scroll_offset"),
+            divider_id: row.get("divider_id"),
+            last_active_at: row.get("last_active_at"),
+        }))
+    }
+
+    async fn save_feed_session(
+        &self,
+        device_id: &str,
+        session: &FeedSession,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query("insert into feed_sessions (device_id, entry_id, scroll_offset, divider_id, last_active_at) values ($1, $2, $3, $4, now()) on conflict (device_id) do update set entry_id = excluded.entry_id, scroll_offset = excluded.scroll_offset, divider_id = excluded.divider_id, last_active_at = excluded.last_active_at")
+            .bind(device_id)
+            .bind(&session.entry_id)
+            .bind(session.scroll_offset)
+            .bind(&session.divider_id)
+            .execute(&self.pg_pool)
+            .await?;
         Ok(())
     }
 }

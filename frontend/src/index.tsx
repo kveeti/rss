@@ -39,8 +39,17 @@ const NewFeedPage = lazy(() => import("./pages/new-feed-page"));
 const FeedPage = lazy(() => import("./pages/feed-page"));
 const FeedEditPage = lazy(() => import("./pages/feed-edit-page"));
 const EntriesPage = lazy(() => import("./pages/entries-page"));
+const ReadingPage = lazy(() => import("./pages/reading-page"));
 
 export const routes: RouteDefinition[] = [
+	{
+		path: "/reading",
+		component: () => (
+			<Suspense>
+				<ReadingPage />
+			</Suspense>
+		),
+	},
 	{
 		path: "/feeds",
 		component: () => (

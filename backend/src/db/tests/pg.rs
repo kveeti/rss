@@ -11,6 +11,41 @@ async fn pg_mark_entries_seen() {
     super::test_mark_entries_seen(&*test_db.data).await;
 }
 
+#[tokio::test]
+async fn pg_feed_session_is_separate_for_each_device() {
+    use crate::db::FeedSession;
+
+    let test_db = TestDb::new().await;
+    let session = FeedSession {
+        entry_id: Some("entry".into()),
+        scroll_offset: -42.0,
+        divider_id: Some("divider".into()),
+        last_active_at: chrono::Utc::now(),
+    };
+    test_db
+        .data
+        .save_feed_session("first", &session)
+        .await
+        .unwrap();
+    assert!(
+        test_db
+            .data
+            .get_feed_session("second")
+            .await
+            .unwrap()
+            .is_none()
+    );
+    let saved = test_db
+        .data
+        .get_feed_session("first")
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(saved.entry_id.as_deref(), Some("entry"));
+    assert_eq!(saved.scroll_offset, -42.0);
+    assert_eq!(saved.divider_id.as_deref(), Some("divider"));
+}
+
 use super::{
     test_create_feed, test_create_feed_with_icon, test_create_feed_without_entries,
     test_create_opml_import_job, test_delete_feed, test_delete_feed_cascades_entries,

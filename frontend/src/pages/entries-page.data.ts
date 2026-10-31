@@ -14,7 +14,7 @@ export type FilterParams = {
 };
 
 export type EntriesResponse = {
-	entries: Array<FeedEntry & { has_icon: boolean }>;
+	entries: Array<FeedEntry & { has_icon: boolean; seen_at: string | null }>;
 	next_id: string | null;
 	prev_id: string | null;
 };

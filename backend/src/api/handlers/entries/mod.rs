@@ -6,3 +6,6 @@ pub use update_read::update_entry_read;
 
 mod update_seen;
 pub use update_seen::mark_entries_seen;
+
+mod session;
+pub use session::{get_feed_session, save_feed_session};

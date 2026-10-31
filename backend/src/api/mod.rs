@@ -55,6 +55,10 @@ pub async fn start_api(data: Data, config: ApiConfig, mut shutdown_rx: watch::Re
         .route("/entries", get(handlers::entries::query_entries))
         .route("/entries/seen", post(handlers::entries::mark_entries_seen))
         .route(
+            "/feed-session/{device_id}",
+            get(handlers::entries::get_feed_session).put(handlers::entries::save_feed_session),
+        )
+        .route(
             "/entries/{id}/read",
             post(handlers::entries::update_entry_read),
         );

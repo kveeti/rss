@@ -42,6 +42,9 @@ export function DefaultNavLinks() {
 	return (
 		<ul class="flex select-none">
 			<li>
+				<NavLink href="/reading">reading</NavLink>
+			</li>
+			<li>
 				<NavLink href="/unread">unread</NavLink>
 			</li>
 

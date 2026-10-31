@@ -39,12 +39,17 @@ function useEntry() {
 type EntryRootProps = {
 	entry: EntryWithIcon;
 	children: JSX.Element;
+	ref?: (element: HTMLLIElement) => void;
+	class?: string;
 };
 
 function EntryRoot(props: EntryRootProps) {
 	return (
 		<EntryContext.Provider value={() => props.entry}>
-			<li class="group/entry focus:bg-gray-a2 hover:bg-gray-a2 group/feed relative flex flex-col gap-2 p-3 select-none">
+			<li
+				ref={props.ref}
+				class={`group/entry focus:bg-gray-a2 hover:bg-gray-a2 group/feed relative flex flex-col gap-2 p-3 select-none ${props.class ?? ""}`}
+			>
 				<a
 					href={props.entry.url}
 					target="_blank"
