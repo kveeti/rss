@@ -1,7 +1,5 @@
 use anyhow::Context;
-use dotenv::dotenv;
 use serde::Deserialize;
-use tracing::warn;
 
 use crate::api::ApiConfig;
 
@@ -15,7 +13,6 @@ pub struct Config {
 
 impl Config {
     pub fn new() -> Result<Self, anyhow::Error> {
-        let _ = dotenv().map_err(|err| warn!("error loading .env: {:?}", err));
         envy::from_env::<Config>().context("invalid environment variables")
     }
 }

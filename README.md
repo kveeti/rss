@@ -16,28 +16,35 @@ Simple feed of RSS/Atom feeds +
 ```bash
 nix develop
 pnpm --dir frontend install --frozen-lockfile
-make dbdev
+make dev
 ```
 
-Open http://127.0.0.1:3000. Frontend and backend changes reload automatically. Ctrl-C stops both; PostgreSQL keeps running until `make dbstop`.
+`make dev` starts the frontend, backend and PostgreSQL. Postgres is set up on first use at ./.dev/postgres. It keeps running until `make dbstop`
 
-`make dbstart` initializes PostgreSQL on first use and starts it only if needed. Each checkout keeps its database, socket, and database log in `.dev/postgres/`. PostgreSQL uses no TCP port. The old `.pg` database is untouched.
-
-To run another checkout at the same time, choose a different frontend port. The backend uses the next port:
+The frontend uses port 12000 and the backend 12001 by default. To go custom, set them manually:
 
 ```bash
-make dbdev PORT=3100
+make dev PORT=12100 BACKEND_PORT=12101
 ```
 
-To use an existing database instead, including PostgreSQL in Docker:
+To use an existing database instead, set DATABASE_URL:
 
 ```bash
 make dev DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5555/postgres
 ```
 
-Make also loads `.env`; command-line values take precedence. `make dev` never starts PostgreSQL. `make db` opens `psql` using `DATABASE_URL`.
+`make db` opens `psql` using `DATABASE_URL`.
 
-Nix only provides tools. Without Nix, install GNU Make, Rust, Node.js, pnpm, and cargo-watch, then install frontend dependencies and run the same Make commands. Local database targets also need PostgreSQL tools; migration targets need sqlx-cli.
+- `make check` runs formatting checks, tests, and lints
+- `make fmt` formats the code
+
+### Configuration
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | required | PostgreSQL connection URL |
+| `HOST` | required | Listen address with port, e.g. `127.0.0.1:8000` |
+| `FRONTEND_DIR` | unset | Built frontend to serve |
 
 ### More screenshots
 

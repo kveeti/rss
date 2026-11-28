@@ -92,7 +92,10 @@
             nativeBuildInputs = with pkgs; [
               nodejs_24
               pnpm_10
-              rustup
+              rustc
+              cargo
+              rustfmt
+              clippy
               postgresql_18
               gnumake
               cargo-watch

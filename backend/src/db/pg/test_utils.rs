@@ -1,9 +1,16 @@
-use sqlx::{PgPool, migrate};
+use sqlx::{PgPool, migrate, postgres::PgConnectOptions};
 use std::sync::Arc;
 
 use crate::db::Data;
 
 use super::PgData;
+
+fn connect_options() -> PgConnectOptions {
+    std::env::var("DATABASE_URL")
+        .expect("DATABASE_URL must be set for tests")
+        .parse()
+        .expect("DATABASE_URL must be a PostgreSQL URL")
+}
 
 /// Test database wrapper that creates an isolated database per test.
 /// The database is automatically dropped when TestDb goes out of scope.
@@ -21,18 +28,10 @@ impl TestDb {
     /// 3. Runs all migrations on the new database
     /// 4. Returns a TestDb with `data` ready for use
     pub async fn new() -> Self {
-        let database_url =
-            std::env::var("DATABASE_URL").expect("DATABASE_URL must be set for tests");
-
-        // Parse the URL to get the base connection string (without database name)
-        let base_url = database_url
-            .rsplit_once('/')
-            .map(|(base, _)| base)
-            .unwrap_or(&database_url);
+        let options = connect_options();
 
         // Connect to the default postgres database for admin operations
-        let admin_url = format!("{}/postgres", base_url);
-        let admin_pool = PgPool::connect(&admin_url)
+        let admin_pool = PgPool::connect_with(options.clone().database("postgres"))
             .await
             .expect("Failed to connect to postgres database");
 
@@ -45,8 +44,7 @@ impl TestDb {
             .expect("Failed to create test database");
 
         // Connect to the new test database
-        let test_url = format!("{}/{}", base_url, db_name);
-        let test_pool = PgPool::connect(&test_url)
+        let test_pool = PgPool::connect_with(options.database(&db_name))
             .await
             .expect("Failed to connect to test database");
 
@@ -71,14 +69,7 @@ impl Drop for TestDb {
         let db_name = self.db_name.clone();
         let test_pool = self.test_pool.clone();
 
-        // Get admin URL for fresh connection
-        let database_url =
-            std::env::var("DATABASE_URL").expect("DATABASE_URL must be set for tests");
-        let base_url = database_url
-            .rsplit_once('/')
-            .map(|(base, _)| base)
-            .unwrap_or(&database_url);
-        let admin_url = format!("{}/postgres", base_url);
+        let admin_options = connect_options().database("postgres");
 
         // Spawn cleanup in background thread (fire and forget)
         // Don't block on .join() - this prevents hangs when running parallel tests
@@ -93,7 +84,7 @@ impl Drop for TestDb {
                 test_pool.close().await;
 
                 // Create fresh connection for cleanup
-                if let Ok(admin_conn) = PgPool::connect(&admin_url).await {
+                if let Ok(admin_conn) = PgPool::connect_with(admin_options).await {
                     // Drop database with FORCE (terminates connections automatically, PG 13+)
                     let _ =
                         sqlx::query(&format!("DROP DATABASE IF EXISTS {} WITH (FORCE)", db_name))

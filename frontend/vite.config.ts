@@ -24,10 +24,8 @@ export default defineConfig(({ mode }) => ({
 	},
 	clearScreen: false,
 	server: {
-		port: 3000,
 		proxy: {
-			"/api": loadEnv(mode, ".", "").DEV_BACKEND_URL || "http://localhost:8000",
+			"/api": loadEnv(mode, ".", "").DEV_BACKEND_URL,
 		},
 	},
-	preview: { port: 3000 },
 }));
